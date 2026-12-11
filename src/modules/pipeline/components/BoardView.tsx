@@ -14,6 +14,8 @@ export interface BoardViewProps {
   columnStatuses: ProposalStatus[];
   CardComponent: ComponentType<{ proposta: Proposta }>;
   ListComponent: ComponentType<{ propostas: Proposta[] }>;
+  /** Botão de exportação, exibido só no modo lista. */
+  ExportComponent?: ComponentType<{ propostas: Proposta[] }>;
   newButton: ReactNode;
   filters?: ReactNode;
   itemLabel?: ColumnItemLabel;
@@ -26,6 +28,7 @@ export function BoardView({
   columnStatuses,
   CardComponent,
   ListComponent,
+  ExportComponent,
   newButton,
   filters,
   itemLabel,
@@ -50,6 +53,7 @@ export function BoardView({
           <div className="flex flex-wrap items-end gap-3">
             {filters}
             <div className="flex items-center gap-2">
+              {viewMode === "lista" && ExportComponent && <ExportComponent propostas={propostas} />}
               <ViewToggle value={viewMode} onChange={setViewMode} />
               {newButton}
             </div>

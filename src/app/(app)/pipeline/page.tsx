@@ -1,6 +1,7 @@
 import { NewProposalButton } from "@/modules/pipeline/components/NewProposalButton";
 import { PipelineBoardSection } from "@/modules/pipeline/components/PipelineBoardSection";
 import { ProposalCard } from "@/modules/pipeline/components/ProposalCard";
+import { ProposalExportButton } from "@/modules/pipeline/components/ProposalExportButton";
 import { ProposalListView } from "@/modules/pipeline/components/ProposalListView";
 import { PipelineDataProvider } from "@/modules/pipeline/context";
 import {
@@ -44,6 +45,7 @@ export default async function PipelinePage() {
           columnStatuses={columnStatuses}
           CardComponent={ProposalCard}
           ListComponent={ProposalListView}
+          ExportComponent={ProposalExportButton}
           newButton={<NewProposalButton key="new-proposal-button" columnStatuses={columnStatuses} />}
         />
       </div>

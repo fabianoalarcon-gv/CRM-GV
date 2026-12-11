@@ -10,6 +10,7 @@ import { LEADS_STATUS_KEYS } from "@/modules/pipeline/types";
 import { getCompromissos } from "@/modules/calendario/queries";
 import { LeadsDataProvider } from "@/modules/leads/context";
 import { LeadCard } from "@/modules/leads/components/LeadCard";
+import { LeadExportButton } from "@/modules/leads/components/LeadExportButton";
 import { LeadListView } from "@/modules/leads/components/LeadListView";
 import { LeadsBoardSection } from "@/modules/leads/components/LeadsBoardSection";
 import { NewLeadButton } from "@/modules/leads/components/NewLeadButton";
@@ -42,6 +43,7 @@ export default async function LeadsPage() {
           columnStatuses={columnStatuses}
           CardComponent={LeadCard}
           ListComponent={LeadListView}
+          ExportComponent={LeadExportButton}
           newButton={<NewLeadButton key="new-lead-button" />}
           itemLabel={{ singular: "lead", plural: "leads", empty: "Nenhum lead nesta coluna." }}
         />
