@@ -39,3 +39,20 @@ export function applyPropostaFilters(propostas: Proposta[], filters: PropostaFil
     return true;
   });
 }
+
+// Busca livre do Pipeline/Leads: nome do cliente ou número da proposta/lead.
+// Ignora maiúsculas e acentos ("sao" encontra "São"); número por trecho
+// ("13" encontra "P013/26").
+function normalizeBusca(value: string): string {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+
+export function applyPropostaBusca(propostas: Proposta[], busca: string): Proposta[] {
+  const query = normalizeBusca(busca);
+  if (!query) return propostas;
+  return propostas.filter((p) =>
+    [p.empresa_nome, p.numero_proposta, p.numero_lead].some(
+      (campo) => campo != null && normalizeBusca(campo).includes(query),
+    ),
+  );
+}
