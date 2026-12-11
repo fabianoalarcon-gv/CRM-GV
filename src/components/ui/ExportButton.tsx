@@ -24,16 +24,28 @@ export function ExportButton({ onExport, disabled }: ExportButtonProps) {
     }
   }
 
+  // Só ícone (sem texto) para caber na mesma linha dos filtros do Pipeline/Leads.
+  const label = disabled
+    ? "Nenhum registro para exportar"
+    : isExporting
+      ? "Exportando…"
+      : "Exportar para Excel (.xlsx)";
+
   return (
     <Button
       type="button"
       variant="outline"
       onClick={handleClick}
       disabled={disabled || isExporting}
-      title={disabled ? "Nenhum registro para exportar" : "Exportar para Excel (.xlsx)"}
+      title={label}
+      aria-label={label}
+      className="w-10 shrink-0 px-0"
     >
-      <Icon name="download" size={18} />
-      {isExporting ? "Exportando…" : "Exportar"}
+      <Icon
+        name={isExporting ? "progress_activity" : "download"}
+        size={20}
+        className={isExporting ? "animate-spin" : undefined}
+      />
     </Button>
   );
 }
