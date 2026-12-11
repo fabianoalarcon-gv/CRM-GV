@@ -5,14 +5,14 @@ import { HelpTooltip } from "@/components/ui/HelpTooltip";
 import { BoardClient } from "./BoardClient";
 import type { ColumnItemLabel } from "./Column";
 import { ViewToggle, type BoardViewMode } from "./ViewToggle";
-import type { ProposalStatus, Proposta } from "../types";
+import type { KanbanCardProps, ProposalStatus, Proposta } from "../types";
 
 export interface BoardViewProps {
   title: string;
   subtitle: string;
   initialPropostas: Proposta[];
   columnStatuses: ProposalStatus[];
-  CardComponent: ComponentType<{ proposta: Proposta }>;
+  CardComponent: ComponentType<KanbanCardProps>;
   ListComponent: ComponentType<{ propostas: Proposta[] }>;
   /** Botão de exportação, exibido só no modo lista. */
   ExportComponent?: ComponentType<{ propostas: Proposta[] }>;

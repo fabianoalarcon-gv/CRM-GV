@@ -3,7 +3,7 @@
 import type { ComponentType } from "react";
 import { useDroppable } from "@dnd-kit/core";
 import { cn } from "@/lib/cn";
-import type { ProposalStatus, Proposta } from "../types";
+import type { KanbanCardProps, ProposalStatus, Proposta } from "../types";
 
 const currencyFormatter = new Intl.NumberFormat("pt-BR", {
   style: "currency",
@@ -25,7 +25,7 @@ const DEFAULT_ITEM_LABEL: ColumnItemLabel = {
 export interface ColumnProps {
   status: ProposalStatus;
   propostas: Proposta[];
-  CardComponent: ComponentType<{ proposta: Proposta }>;
+  CardComponent: ComponentType<KanbanCardProps>;
   itemLabel?: ColumnItemLabel;
 }
 

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useDraggable } from "@dnd-kit/core";
-import { CSS } from "@dnd-kit/utilities";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Icon } from "@/components/ui/Icon";
@@ -11,7 +10,7 @@ import { usePipelineData } from "../context";
 import { ProposalDetailModal } from "./ProposalDetailModal";
 import { ResponsavelAvatar } from "./ResponsavelAvatar";
 import { TERMOMETRO_COLOR, TermometroBadge } from "./TermometroBadge";
-import { SEGMENTO_LABEL, type Proposta } from "../types";
+import { SEGMENTO_LABEL, type KanbanCardProps } from "../types";
 
 const currencyFormatter = new Intl.NumberFormat("pt-BR", {
   style: "currency",
@@ -27,9 +26,13 @@ function daysAgoLabel(dateStr: string): string {
   return days === 0 ? "hoje" : `${days}d`;
 }
 
-export function ProposalCard({ proposta }: { proposta: Proposta }) {
-  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
-    id: String(proposta.id),
+export function ProposalCard({ proposta, isOverlay = false }: KanbanCardProps) {
+  // O card original fica parado (esmaecido) durante o arrasto; quem segue o
+  // mouse é a cópia isOverlay renderizada no DragOverlay do Board. A cópia
+  // não registra outro draggable (id próprio e desabilitado).
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
+    id: isOverlay ? `overlay-${proposta.id}` : String(proposta.id),
+    disabled: isOverlay,
   });
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const { statuses, profiles, contatosPrincipais, proximosCompromissos } = usePipelineData();
@@ -43,18 +46,17 @@ export function ProposalCard({ proposta }: { proposta: Proposta }) {
     <>
       <Card
         ref={setNodeRef}
-        style={{
-          ...(transform ? { transform: CSS.Translate.toString(transform) } : undefined),
-          ...(proposta.termometro
+        style={
+          proposta.termometro
             ? { borderTop: `3px solid ${TERMOMETRO_COLOR[proposta.termometro]}` }
-            : undefined),
-        }}
-        {...listeners}
-        {...attributes}
-        onClick={() => setIsDetailOpen(true)}
+            : undefined
+        }
+        {...(isOverlay ? {} : { ...listeners, ...attributes })}
+        onClick={isOverlay ? undefined : () => setIsDetailOpen(true)}
         className={cn(
           "touch-none cursor-grab select-none active:cursor-grabbing",
           isDragging && "opacity-50",
+          isOverlay && "rotate-2 cursor-grabbing shadow-xl ring-2 ring-brand-accent/40",
         )}
       >
         <CardContent className="flex flex-col gap-2 p-3">

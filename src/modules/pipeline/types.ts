@@ -149,3 +149,10 @@ export interface ProposalInput {
   motivo_reprovacao: string;
   motivo_reprovacao_detalhe: string;
 }
+
+// Props dos cards do Kanban (ProposalCard/LeadCard). isOverlay = cópia
+// flutuante renderizada no DragOverlay enquanto o card é arrastado.
+export interface KanbanCardProps {
+  proposta: Proposta;
+  isOverlay?: boolean;
+}

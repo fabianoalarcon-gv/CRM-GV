@@ -2,12 +2,11 @@
 
 import { useState } from "react";
 import { useDraggable } from "@dnd-kit/core";
-import { CSS } from "@dnd-kit/utilities";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
-import { SEGMENTO_LABEL, type Proposta } from "@/modules/pipeline/types";
+import { SEGMENTO_LABEL, type KanbanCardProps } from "@/modules/pipeline/types";
 import { ResponsavelAvatar } from "@/modules/pipeline/components/ResponsavelAvatar";
 import { TERMOMETRO_COLOR, TermometroBadge } from "@/modules/pipeline/components/TermometroBadge";
 import { useLeadsData } from "../context";
@@ -27,16 +26,19 @@ function daysAgoLabel(dateStr: string): string {
   return days === 0 ? "hoje" : `${days}d`;
 }
 
-export function LeadCard({ proposta }: { proposta: Proposta }) {
+export function LeadCard({ proposta, isOverlay = false }: KanbanCardProps) {
   const { statuses, profiles, proximosCompromissos } = useLeadsData();
   const responsavel = profiles.find((p) => p.id === proposta.responsavel_id);
   const proximoCompromisso = proximosCompromissos.get(proposta.id);
   // Um lead Arquivado só volta pra outra coluna via "Reativar" no modal —
   // arrastar pra fora daqui ficaria sem confirmação e sem status_anterior_id.
   const isArquivado = statuses.find((s) => s.id === proposta.status_id)?.key === "arquivado";
-  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
-    id: String(proposta.id),
-    disabled: isArquivado,
+  // O card original fica parado (esmaecido) durante o arrasto; quem segue o
+  // mouse é a cópia isOverlay renderizada no DragOverlay do Board. A cópia
+  // não registra outro draggable (id próprio e desabilitado).
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
+    id: isOverlay ? `overlay-${proposta.id}` : String(proposta.id),
+    disabled: isArquivado || isOverlay,
   });
   const [isDetailOpen, setIsDetailOpen] = useState(false);
 
@@ -44,22 +46,21 @@ export function LeadCard({ proposta }: { proposta: Proposta }) {
     <>
       <Card
         ref={setNodeRef}
-        style={{
-          ...(transform ? { transform: CSS.Translate.toString(transform) } : undefined),
-          ...(proposta.termometro
+        style={
+          proposta.termometro
             ? { borderTop: `3px solid ${TERMOMETRO_COLOR[proposta.termometro]}` }
-            : undefined),
-        }}
-        {...listeners}
-        {...attributes}
+            : undefined
+        }
+        {...(isOverlay ? {} : { ...listeners, ...attributes })}
         // dnd-kit marca aria-disabled quando o drag está desabilitado, mas o
         // card continua clicável (abre o modal) — só o arrastar é bloqueado.
         aria-disabled={undefined}
-        onClick={() => setIsDetailOpen(true)}
+        onClick={isOverlay ? undefined : () => setIsDetailOpen(true)}
         className={cn(
           "touch-none select-none",
           isArquivado ? "cursor-pointer" : "cursor-grab active:cursor-grabbing",
           isDragging && "opacity-50",
+          isOverlay && "rotate-2 cursor-grabbing shadow-xl ring-2 ring-brand-accent/40",
         )}
       >
         <CardContent className="flex flex-col gap-2 p-3">

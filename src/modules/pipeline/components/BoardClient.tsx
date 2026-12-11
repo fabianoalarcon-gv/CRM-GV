@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
 import type { ColumnItemLabel } from "./Column";
-import type { ProposalStatus, Proposta } from "../types";
+import type { KanbanCardProps, ProposalStatus, Proposta } from "../types";
 
 // dnd-kit gera ids internos (aria-describedby) que não batem entre servidor e
 // cliente — desativar SSR pro board evita o mismatch de hidratação do React.
@@ -25,7 +25,7 @@ function BoardSkeleton() {
 export interface BoardClientProps {
   initialPropostas: Proposta[];
   columnStatuses: ProposalStatus[];
-  CardComponent: ComponentType<{ proposta: Proposta }>;
+  CardComponent: ComponentType<KanbanCardProps>;
   itemLabel?: ColumnItemLabel;
 }
 

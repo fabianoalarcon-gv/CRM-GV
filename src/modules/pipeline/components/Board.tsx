@@ -3,16 +3,18 @@
 import { useState, useTransition, type ComponentType } from "react";
 import {
   DndContext,
+  DragOverlay,
   PointerSensor,
   useSensor,
   useSensors,
   type CollisionDetection,
   type DragEndEvent,
+  type DragStartEvent,
 } from "@dnd-kit/core";
 import { cn } from "@/lib/cn";
 import { Column, type ColumnItemLabel } from "./Column";
 import { updateProposalStatus } from "../actions";
-import type { ProposalStatus, Proposta } from "../types";
+import type { KanbanCardProps, ProposalStatus, Proposta } from "../types";
 
 // Metade do gap-4 entre colunas: soltar no vão também conta para a coluna
 // mais próxima.
@@ -47,7 +49,7 @@ const columnByPointerX: CollisionDetection = ({
 export interface BoardProps {
   initialPropostas: Proposta[];
   columnStatuses: ProposalStatus[];
-  CardComponent: ComponentType<{ proposta: Proposta }>;
+  CardComponent: ComponentType<KanbanCardProps>;
   itemLabel?: ColumnItemLabel;
 }
 
@@ -67,13 +69,19 @@ export function Board({ initialPropostas, columnStatuses, CardComponent, itemLab
   }
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
 
-  // Durante o arrasto as colunas esticam até a altura da mais alta, para o
-  // destaque de "soltar aqui" aparecer em toda a coluna, inclusive abaixo
-  // dos cards de uma coluna curta.
-  const [isDragging, setIsDragging] = useState(false);
+  // Card sendo arrastado: renderizado como cópia flutuante no DragOverlay
+  // (fora das colunas, que cortam o que passa da borda) e usado para esticar
+  // as colunas durante o arrasto.
+  const [activeId, setActiveId] = useState<number | null>(null);
+  const activeProposta = activeId != null ? propostas.find((p) => p.id === activeId) : undefined;
+  const isDragging = activeId != null;
+
+  function handleDragStart(event: DragStartEvent) {
+    setActiveId(Number(event.active.id));
+  }
 
   function handleDragEnd(event: DragEndEvent) {
-    setIsDragging(false);
+    setActiveId(null);
     const { active, over } = event;
     if (!over) return;
 
@@ -101,26 +109,37 @@ export function Board({ initialPropostas, columnStatuses, CardComponent, itemLab
     <DndContext
       sensors={sensors}
       collisionDetection={columnByPointerX}
-      onDragStart={() => setIsDragging(true)}
-      onDragCancel={() => setIsDragging(false)}
+      onDragStart={handleDragStart}
+      onDragCancel={() => setActiveId(null)}
       onDragEnd={handleDragEnd}
     >
-      <div
-        className={cn(
-          "flex flex-1 gap-4 overflow-x-auto pb-4",
-          isDragging ? "items-stretch" : "items-start",
-        )}
-      >
-        {columnStatuses.map((status) => (
-          <Column
-            key={status.id}
-            status={status}
-            propostas={propostas.filter((p) => p.status_id === status.id)}
-            CardComponent={CardComponent}
-            itemLabel={itemLabel}
-          />
-        ))}
+      {/* O div externo é quem rola (vertical e horizontal). As colunas ficam
+          num div interno com a altura da coluna mais alta: assim, durante o
+          arrasto, items-stretch estica as colunas curtas até essa altura (o
+          destaque de "soltar aqui" cobre a coluna inteira) sem cortar nada
+          nem mexer na rolagem. */}
+      <div className="flex-1 overflow-auto pb-4">
+        <div
+          className={cn(
+            "flex min-h-full w-max gap-4",
+            isDragging ? "items-stretch" : "items-start",
+          )}
+        >
+          {columnStatuses.map((status) => (
+            <Column
+              key={status.id}
+              status={status}
+              propostas={propostas.filter((p) => p.status_id === status.id)}
+              CardComponent={CardComponent}
+              itemLabel={itemLabel}
+            />
+          ))}
+        </div>
       </div>
+
+      <DragOverlay dropAnimation={null}>
+        {activeProposta && <CardComponent proposta={activeProposta} isOverlay />}
+      </DragOverlay>
     </DndContext>
   );
 }
