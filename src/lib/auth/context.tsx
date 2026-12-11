@@ -22,3 +22,11 @@ export function useCurrentUser(): CurrentUser | null {
 export function useIsAdmin(): boolean {
   return useCurrentUser()?.role === "admin";
 }
+
+// Ações de card liberadas para Admin e Comercial: Excluir (Leads e Pipeline)
+// e Arquivar/Reativar (Leads). A exclusão também é garantida pela RLS
+// `propostas_delete` (private.can_delete_proposta()).
+export function useIsAdminOrComercial(): boolean {
+  const role = useCurrentUser()?.role;
+  return role === "admin" || role === "comercial";
+}

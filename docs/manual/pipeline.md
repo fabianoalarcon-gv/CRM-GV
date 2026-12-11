@@ -91,4 +91,4 @@ No celular, o quadro vira colunas com rolagem horizontal: arraste os dedos pra v
 ## Quem pode fazer o quê
 
 - **Qualquer usuário autenticado** (Admin ou Comercial) pode ver, criar, editar e mover propostas.
-- **Excluir uma proposta é só para Admin**: se você é Comercial, não vai ver a opção de excluir no detalhe.
+- **Excluir uma proposta ou lead é permitido para Admin e Comercial**: os perfis Operações e Financeiro não veem a opção de excluir no detalhe.
