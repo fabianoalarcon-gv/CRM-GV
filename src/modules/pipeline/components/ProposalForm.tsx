@@ -84,7 +84,9 @@ export function ProposalForm({
 
   const selectedStatus = statuses.find((s) => s.id === values.status_id);
   const isFechado = selectedStatus?.key === "fechado";
-  const isReprovado = values.resultado === "reprovado";
+  // Resultado só vale em "Fechado" (o campo nem aparece nos outros status) —
+  // um resultado escondido não pode travar a validação nem ser salvo.
+  const isReprovado = isFechado && values.resultado === "reprovado";
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -112,8 +114,15 @@ export function ProposalForm({
     }
     setDetalheError(null);
 
+    // Fora de "Fechado" a proposta volta a estar em aberto: descarta resultado
+    // e motivo (o banco também garante isso, ver migration
+    // 20261214110000_propostas_resultado_so_em_fechado.sql).
+    const payload: ProposalInput = isFechado
+      ? values
+      : { ...values, resultado: null, motivo_reprovacao: "", motivo_reprovacao_detalhe: "" };
+
     setIsSubmitting(true);
-    const result = await onSubmit(values);
+    const result = await onSubmit(payload);
     setIsSubmitting(false);
 
     if (result.error) {

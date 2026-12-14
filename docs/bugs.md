@@ -14,6 +14,13 @@ _Nenhum bug em aberto no momento._
 
 ## Corrigidos
 
+- [x] **BUG-015** — Proposta que sai de "Fechado" mantém resultado (aprovado/reprovado) gravado
+  - **Onde**: `src/modules/pipeline/actions.ts` (`updateProposalStatus` só troca o status) e `src/modules/pipeline/components/ProposalForm.tsx` (campo Resultado some ao trocar o status, mas o valor continuava no formulário e era salvo)
+  - **Descrição**: ao voltar uma proposta de Fechado para Negociação (arrastando ou pelo modal), `resultado`/`motivo_reprovacao` permaneciam no banco. O card esconde o resultado fora de Fechado, mas o Dashboard conta por `resultado` — a proposta seguia contando como aprovada/reprovada (KPIs, taxas de conversão, previsão, ranking).
+  - **Como foi encontrado**: relato do usuário — proposta 080/26 (Tarkett) voltou de Fechado para Negociação.
+  - **Correção**: migration `20261214110000_propostas_resultado_so_em_fechado.sql` — trigger `before insert or update` em `propostas` limpa resultado/motivo quando o status não é Fechado (vale para arrasto, modal, reverter p/ Qualificação), e `update` corrige os registros já inconsistentes. No `ProposalForm`, resultado/motivo são descartados ao salvar fora de Fechado e a validação do motivo só vale em Fechado. SQL aplicado manualmente no SQL Editor de produção e Dev.
+  - **Data**: 2026-12-14
+
 - [x] **BUG-014** — Excluir proposta falha com `duplicate key value violates unique constraint "notificacoes_aging_unicidade_idx"`
   - **Onde**: banco — `notificacoes.proposta_id` (`on delete set null`) + índice único `notificacoes_aging_unicidade_idx` (`20260819140000_notificacoes_tipos_aging.sql`)
   - **Descrição**: ao excluir uma proposta, as notificações de aging dela (proposta/lead sem movimentação/ação) ficam com `proposta_id` NULL, e o índice único usa `coalesce(proposta_id, -1)`. Se outra proposta da mesma empresa já tinha sido excluída e ambas tinham aging do mesmo tipo no mesmo dia, as duas viram `(tipo, -1, empresa, dia)` e a segunda exclusão é barrada. Não é de permissão (afeta qualquer perfil).
