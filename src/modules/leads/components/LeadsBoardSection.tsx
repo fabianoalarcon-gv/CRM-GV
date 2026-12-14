@@ -15,7 +15,7 @@ export function LeadsBoardSection(props: LeadsBoardSectionProps) {
   const [filters, setFilters] = useState<PropostaFilters>(defaultPropostaFilters);
 
   const filteredPropostas = useMemo(
-    () => applyPropostaFilters(props.initialPropostas, filters),
+    () => applyPropostaFilters(props.initialPropostas, filters, "data_inicio_lead"),
     [props.initialPropostas, filters],
   );
 

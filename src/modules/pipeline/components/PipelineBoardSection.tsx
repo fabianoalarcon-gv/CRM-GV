@@ -11,7 +11,7 @@ export function PipelineBoardSection(props: PipelineBoardSectionProps) {
   const [filters, setFilters] = useState<PropostaFilters>(defaultPropostaFilters);
 
   const filteredPropostas = useMemo(
-    () => applyPropostaFilters(props.initialPropostas, filters),
+    () => applyPropostaFilters(props.initialPropostas, filters, "data_envio"),
     [props.initialPropostas, filters],
   );
 

@@ -61,7 +61,11 @@ export function applyFilters(
   filters: DashboardFilters,
 ): DashboardProposta[] {
   return propostas.filter((p) => {
-    if (!inDateRange(p.data_envio, filters.dataInicio, filters.dataFim)) return false;
+    // Período pela data do negócio, igual às telas Leads/Pipeline: Lead pela
+    // data de início (para Lead, data_envio é só o default current_date do
+    // cadastro), Proposta pela data de envio.
+    const dataReferencia = isLeadRecord(p) ? p.data_inicio_lead : p.data_envio;
+    if (!inDateRange(dataReferencia, filters.dataInicio, filters.dataFim)) return false;
     if (filters.tipoServico && p.tipo_servico !== filters.tipoServico) return false;
     if (filters.segmento.length > 0 && !p.segmentos.some((s) => filters.segmento.includes(s))) {
       return false;

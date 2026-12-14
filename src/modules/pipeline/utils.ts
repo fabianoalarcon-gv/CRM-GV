@@ -22,16 +22,25 @@ export function defaultPropostaFilters(): PropostaFilters {
   return { termometro: "", segmento: [], ...last90DaysRange() };
 }
 
-export function applyPropostaFilters(propostas: Proposta[], filters: PropostaFilters): Proposta[] {
-  // created_at é timestamptz — compara por limites do dia local (mesmo padrão
-  // de isBeforeToday em calendario/utils.ts), não por prefixo de string.
-  const start = filters.dataInicio ? new Date(`${filters.dataInicio}T00:00:00`) : null;
-  const end = filters.dataFim ? new Date(`${filters.dataFim}T23:59:59.999`) : null;
+// Campo de data usado pelo filtro de período: a data do negócio, não a de
+// cadastro no sistema (created_at). Propostas importadas via planilha em 2026
+// mas enviadas em 2025 têm created_at de 2026 — filtrar por ele as mostrava
+// como sendo de 2026 e os números não batiam com o Dashboard, que já usa
+// data_envio (Propostas) / data_inicio_lead (Leads).
+//   Pipeline → data_envio · Leads → data_inicio_lead
+export type PropostaDateField = "data_envio" | "data_inicio_lead";
 
+export function applyPropostaFilters(
+  propostas: Proposta[],
+  filters: PropostaFilters,
+  dateField: PropostaDateField,
+): Proposta[] {
   return propostas.filter((p) => {
-    const createdAt = new Date(p.created_at);
-    if (start && createdAt < start) return false;
-    if (end && createdAt > end) return false;
+    // Os dois campos são date (YYYY-MM-DD), igual aos inputs do filtro:
+    // comparação direta de string, sem fuso.
+    const dia = p[dateField]?.slice(0, 10);
+    if (filters.dataInicio && (!dia || dia < filters.dataInicio)) return false;
+    if (filters.dataFim && (!dia || dia > filters.dataFim)) return false;
     if (filters.termometro && p.termometro !== filters.termometro) return false;
     if (filters.segmento.length > 0 && !p.segmentos.some((s) => filters.segmento.includes(s))) {
       return false;
