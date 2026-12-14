@@ -14,6 +14,13 @@ _Nenhum bug em aberto no momento._
 
 ## Corrigidos
 
+- [x] **BUG-014** — Excluir proposta falha com `duplicate key value violates unique constraint "notificacoes_aging_unicidade_idx"`
+  - **Onde**: banco — `notificacoes.proposta_id` (`on delete set null`) + índice único `notificacoes_aging_unicidade_idx` (`20260819140000_notificacoes_tipos_aging.sql`)
+  - **Descrição**: ao excluir uma proposta, as notificações de aging dela (proposta/lead sem movimentação/ação) ficam com `proposta_id` NULL, e o índice único usa `coalesce(proposta_id, -1)`. Se outra proposta da mesma empresa já tinha sido excluída e ambas tinham aging do mesmo tipo no mesmo dia, as duas viram `(tipo, -1, empresa, dia)` e a segunda exclusão é barrada. Não é de permissão (afeta qualquer perfil).
+  - **Como foi encontrado**: relato do usuário — perfil Comercial ao excluir P008/26 (ArcelorMittal), depois de P007/26 da mesma empresa já ter sido excluída.
+  - **Correção**: migration `20261214100000_propostas_delete_limpa_notificacoes_aging.sql` — trigger `before delete` em `propostas` apaga as notificações de aging da proposta antes da exclusão. O índice não foi alterado (os `on conflict` da varredura diária dependem dele). Notificações reativas continuam no histórico. SQL aplicado manualmente no SQL Editor de produção e Dev.
+  - **Data**: 2026-12-14
+
 - [x] **BUG-013** — Violação das regras de hooks do React no `HourGrid` do Calendário
   - **Onde**: `src/modules/calendario/components/CalendarioView.tsx`
   - **Descrição**: o cálculo dos dias da semana (`useMemo`) era chamado dentro de um bloco condicional do JSX (`{viewMode === "semana" && <HourGrid days={useMemo(...)} />}`) — hook só pode rodar incondicionalmente no topo do componente. Não chegou a dar erro visível na hora, mas quebraria ao alternar entre as visões Mês/Semana/Dia.
