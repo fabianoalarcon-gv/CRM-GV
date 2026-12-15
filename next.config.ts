@@ -30,13 +30,19 @@ const scriptSrc =
     ? "script-src 'self' 'unsafe-inline'"
     : "script-src 'self' 'unsafe-inline' 'unsafe-eval'";
 
+// APIs públicas chamadas direto do navegador no cadastro de Empresas
+// (EmpresaForm): ViaCEP preenche endereço/cidade/UF pelo CEP e o IBGE lista
+// as cidades da UF. Sem elas no connect-src, a CSP bloqueia as duas chamadas
+// e o campo Cidade fica sem opções ("Nenhum resultado encontrado").
+const publicApiOrigins = "https://viacep.com.br https://servicodados.ibge.gov.br";
+
 const csp = [
   "default-src 'self'",
   scriptSrc,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: blob:",
-  `connect-src 'self' ${supabaseOrigin} ${sentryOrigin}`.trim(),
+  `connect-src 'self' ${supabaseOrigin} ${sentryOrigin} ${publicApiOrigins}`.replace(/\s+/g, " "),
   "frame-ancestors 'none'",
   "object-src 'none'",
   "base-uri 'self'",

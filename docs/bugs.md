@@ -14,6 +14,13 @@ _Nenhum bug em aberto no momento._
 
 ## Corrigidos
 
+- [x] **BUG-016** — Cadastro de Empresa: CEP não preenche a cidade e o campo Cidade não lista opções
+  - **Onde**: `next.config.ts` (CSP `connect-src`) / `src/modules/empresas/components/EmpresaForm.tsx`
+  - **Descrição**: o `EmpresaForm` chama direto do navegador o ViaCEP (preenche endereço/cidade/UF pelo CEP) e o IBGE (lista as cidades da UF). A CSP adicionada em 2026-08-24 (`38632ec`) só liberava `'self'`, Supabase e Sentry no `connect-src`, então o navegador bloqueava as duas chamadas em silêncio — o `catch` zerava as opções e o combobox mostrava "Nenhum resultado encontrado".
+  - **Como foi encontrado**: relato do usuário ao cadastrar uma nova empresa.
+  - **Correção**: `https://viacep.com.br` e `https://servicodados.ibge.gov.br` adicionados ao `connect-src`. Validado no navegador: CEP 12334-480 preenche endereço, UF SP e cidade Jacareí, e a lista de cidades carrega.
+  - **Data**: 2026-12-15
+
 - [x] **BUG-015** — Proposta que sai de "Fechado" mantém resultado (aprovado/reprovado) gravado
   - **Onde**: `src/modules/pipeline/actions.ts` (`updateProposalStatus` só troca o status) e `src/modules/pipeline/components/ProposalForm.tsx` (campo Resultado some ao trocar o status, mas o valor continuava no formulário e era salvo)
   - **Descrição**: ao voltar uma proposta de Fechado para Negociação (arrastando ou pelo modal), `resultado`/`motivo_reprovacao` permaneciam no banco. O card esconde o resultado fora de Fechado, mas o Dashboard conta por `resultado` — a proposta seguia contando como aprovada/reprovada (KPIs, taxas de conversão, previsão, ranking).
