@@ -14,6 +14,13 @@ _Nenhum bug em aberto no momento._
 
 ## Corrigidos
 
+- [x] **BUG-017** — Proposta importada com número fora do padrão não podia ser editada
+  - **Onde**: `src/modules/pipeline/actions.ts` (`updateProposal` / `toRow`)
+  - **Descrição**: ao salvar qualquer alteração no modal da proposta, `updateProposal` revalidava o `numero_proposta` contra o padrão `NNN/AA` e o regravava — mas o campo é somente leitura no modal. Propostas importadas com número fora do padrão (ex.: "57.1/26", Mubea do Brasil) davam "Número da proposta inválido" e nenhuma alteração (tipo, status, resultado…) podia ser salva.
+  - **Como foi encontrado**: relato do usuário ao tentar mudar o tipo de Spot para Fixo.
+  - **Correção**: `numero_proposta` saiu de `toRow` e da validação do `updateProposal` (na criação ele já vinha do contador `gerar_numero_proposta`). `isValidNumeroProposta`/`NUMERO_PROPOSTA_HINT` ficaram sem uso e foram removidos. Os números importados não foram alterados.
+  - **Data**: 2026-12-16
+
 - [x] **BUG-016** — Cadastro de Empresa: CEP não preenche a cidade e o campo Cidade não lista opções
   - **Onde**: `next.config.ts` (CSP `connect-src`) / `src/modules/empresas/components/EmpresaForm.tsx`
   - **Descrição**: o `EmpresaForm` chama direto do navegador o ViaCEP (preenche endereço/cidade/UF pelo CEP) e o IBGE (lista as cidades da UF). A CSP adicionada em 2026-08-24 (`38632ec`) só liberava `'self'`, Supabase e Sentry no `connect-src`, então o navegador bloqueava as duas chamadas em silêncio — o `catch` zerava as opções e o combobox mostrava "Nenhum resultado encontrado".

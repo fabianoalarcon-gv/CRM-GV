@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { registrarLogAuditoria } from "@/lib/auditoria";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { isValidMotivoReprovacao, isValidNumeroProposta } from "./validation";
+import { isValidMotivoReprovacao } from "./validation";
 import type { HistoricoTipo, ProposalInput } from "./types";
 
 export async function updateProposalStatus(proposalId: number, statusId: number) {
@@ -23,9 +23,12 @@ export async function updateProposalStatus(proposalId: number, statusId: number)
   return { error: null };
 }
 
+// numero_proposta fica de fora de propósito: na criação ele vem do contador
+// (gerar_numero_proposta) e na edição o campo é somente leitura no modal.
+// Revalidar/regravar o número na edição bloqueava qualquer alteração em
+// propostas importadas com número fora do padrão (ex.: "57.1/26").
 function toRow(input: ProposalInput) {
   return {
-    numero_proposta: input.numero_proposta.trim(),
     data_envio: input.data_envio,
     empresa_id: input.empresa_id,
     servico: input.servico.trim() || null,
@@ -88,9 +91,6 @@ export async function createProposal(input: ProposalInput) {
 }
 
 export async function updateProposal(proposalId: number, input: ProposalInput) {
-  if (!isValidNumeroProposta(input.numero_proposta)) {
-    return { error: "Número da proposta inválido. Use o formato NNN/AA (ex: 028/25)." };
-  }
   if (
     !isValidMotivoReprovacao(
       input.resultado,
