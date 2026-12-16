@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
-import { useIsAdmin } from "@/lib/auth/context";
+import { useCurrentUser, useIsAdmin } from "@/lib/auth/context";
 import { createClient } from "@/lib/supabase/client";
 import { adminNavItems, navItems, type NavItem } from "./nav-items";
 
@@ -18,6 +18,7 @@ export function Sidebar({ onNavigate, collapsed = false, className }: SidebarPro
   const pathname = usePathname();
   const router = useRouter();
   const isAdmin = useIsAdmin();
+  const currentUser = useCurrentUser();
 
   async function handleLogout() {
     const supabase = createClient();
@@ -29,9 +30,14 @@ export function Sidebar({ onNavigate, collapsed = false, className }: SidebarPro
   return (
     <nav className={cn("flex flex-col gap-1 p-3", className)} aria-label="Navegação principal">
       <div className="flex flex-1 flex-col gap-1">
-        {navItems.map((item) => (
-          <NavLink key={item.href} item={item} active={pathname === item.href} collapsed={collapsed} onNavigate={onNavigate} />
-        ))}
+        {navItems
+          .filter(
+            (item) =>
+              (!item.adminOnly || isAdmin) && (!item.visibleTo || item.visibleTo(currentUser?.role)),
+          )
+          .map((item) => (
+            <NavLink key={item.href} item={item} active={pathname === item.href} collapsed={collapsed} onNavigate={onNavigate} />
+          ))}
       </div>
 
       <div className="mt-auto flex flex-col gap-1 border-t border-border pt-2">

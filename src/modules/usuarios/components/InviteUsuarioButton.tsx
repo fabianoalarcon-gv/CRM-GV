@@ -5,14 +5,10 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { Select } from "@/components/ui/Select";
+import { ASSIGNABLE_ROLE_OPTIONS as ROLE_OPTIONS } from "@/lib/auth/roles";
 import type { Role } from "@/lib/auth/types";
 import { inviteUsuario } from "../actions";
 import type { InviteUsuarioInput } from "../types";
-
-const ROLE_OPTIONS = [
-  { value: "comercial", label: "Comercial" },
-  { value: "admin", label: "Admin" },
-];
 
 const EMPTY_VALUES: InviteUsuarioInput = {
   email: "",

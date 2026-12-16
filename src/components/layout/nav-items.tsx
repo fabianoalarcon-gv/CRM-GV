@@ -1,8 +1,13 @@
+import { canAccessIniciativas } from "@/lib/auth/roles";
+import type { Role } from "@/lib/auth/types";
+
 export interface NavItem {
   label: string;
   href: string;
   icon: string;
   adminOnly?: boolean;
+  /** Regra de visibilidade por perfil (quando não basta adminOnly). */
+  visibleTo?: (role: Role | undefined) => boolean;
 }
 
 export const navItems: NavItem[] = [
@@ -12,6 +17,8 @@ export const navItems: NavItem[] = [
   { label: "Pipeline", href: "/pipeline", icon: "view_kanban" },
   { label: "Empresas", href: "/empresas", icon: "group" },
   { label: "Calendário", href: "/calendario", icon: "calendar_today" },
+  // Admin e Gerência (a página e a RLS também restringem).
+  { label: "Iniciativas", href: "/iniciativas", icon: "lightbulb", visibleTo: canAccessIniciativas },
   { label: "Tutorial", href: "/tutorial", icon: "menu_book" },
 ];
 

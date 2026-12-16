@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, type ReactNode } from "react";
+import { canManageCards } from "./roles";
 import type { CurrentUser } from "./types";
 
 const CurrentUserContext = createContext<CurrentUser | null>(null);
@@ -23,10 +24,9 @@ export function useIsAdmin(): boolean {
   return useCurrentUser()?.role === "admin";
 }
 
-// Ações de card liberadas para Admin e Comercial: Excluir (Leads e Pipeline)
-// e Arquivar/Reativar (Leads). A exclusão também é garantida pela RLS
+// Excluir cards (Leads e Pipeline) e Arquivar/Reativar Leads: Admin, Gerência
+// e Comercial (regra em roles.ts). A exclusão também é garantida pela RLS
 // `propostas_delete` (private.can_delete_proposta()).
-export function useIsAdminOrComercial(): boolean {
-  const role = useCurrentUser()?.role;
-  return role === "admin" || role === "comercial";
+export function useCanManageCards(): boolean {
+  return canManageCards(useCurrentUser()?.role);
 }

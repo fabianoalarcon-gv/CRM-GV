@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 import { Logo } from "@/components/brand/Logo";
 import { useCurrentUser } from "@/lib/auth/context";
-import type { Role } from "@/lib/auth/types";
+import { ROLE_LABEL } from "@/lib/auth/roles";
 import { NotificationBell } from "@/modules/notificacoes/components/NotificationBell";
 import { AboutButton } from "./AboutButton";
 import { UpdatesButton } from "./UpdatesButton";
@@ -12,13 +12,6 @@ import { UpdatesButton } from "./UpdatesButton";
 export interface HeaderProps {
   onMenuClick: () => void;
 }
-
-const ROLE_LABEL: Record<Role, string> = {
-  admin: "Admin",
-  comercial: "Comercial",
-  operacoes: "Operações",
-  financeiro: "Financeiro",
-};
 
 function initials(fullName: string): string {
   const parts = fullName.trim().split(/\s+/);

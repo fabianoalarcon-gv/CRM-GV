@@ -6,14 +6,9 @@ import { sendEmail } from "@/lib/email/send";
 import { buildNovoUsuarioEmailBody } from "@/lib/email/templates";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { ROLE_LABEL } from "@/lib/auth/roles";
+import type { Role } from "@/lib/auth/types";
 import type { InviteUsuarioInput, UpdateUsuarioInput } from "./types";
-
-const ROLE_LABEL: Record<string, string> = {
-  admin: "Admin",
-  comercial: "Comercial",
-  operacoes: "Operações",
-  financeiro: "Financeiro",
-};
 
 async function requireAdmin(): Promise<{ error: string | null; userId: string | null }> {
   const supabase = await createClient();
@@ -143,7 +138,7 @@ export async function updateUsuario(id: string, input: UpdateUsuarioInput) {
   const mudancas: string[] = [];
   if (before && before.role !== input.role) {
     mudancas.push(
-      `papel de ${ROLE_LABEL[before.role] ?? before.role} para ${ROLE_LABEL[input.role] ?? input.role}`,
+      `papel de ${ROLE_LABEL[before.role as Role] ?? before.role} para ${ROLE_LABEL[input.role] ?? input.role}`,
     );
   }
   if (before && before.is_active !== input.is_active) {

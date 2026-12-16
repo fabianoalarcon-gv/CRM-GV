@@ -16,19 +16,10 @@ import {
   TableRow,
 } from "@/components/ui/Table";
 import { useCurrentUser } from "@/lib/auth/context";
+import { ASSIGNABLE_ROLE_OPTIONS as ROLE_OPTIONS, ROLE_LABEL } from "@/lib/auth/roles";
 import type { Role } from "@/lib/auth/types";
 import { deleteUsuario, updateUsuario } from "../actions";
 import type { Usuario, UpdateUsuarioInput } from "../types";
-
-const ROLE_OPTIONS = [
-  { value: "comercial", label: "Comercial" },
-  { value: "admin", label: "Admin" },
-];
-
-const ROLE_LABEL: Record<string, string> = {
-  admin: "Admin",
-  comercial: "Comercial",
-};
 
 const dateFormatter = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short" });
 

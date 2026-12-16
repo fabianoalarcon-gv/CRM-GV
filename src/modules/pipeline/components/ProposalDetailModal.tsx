@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
-import { useIsAdminOrComercial } from "@/lib/auth/context";
+import { useCanManageCards } from "@/lib/auth/context";
 import { usePipelineData } from "../context";
 import { addProposalHistoryEntry, deleteProposal, updateProposal } from "../actions";
 import { HistoricoSection } from "./HistoricoSection";
@@ -34,7 +34,7 @@ export interface ProposalDetailModalProps {
 
 export function ProposalDetailModal({ proposta, isOpen, onClose }: ProposalDetailModalProps) {
   const { history, statuses, compromissos } = usePipelineData();
-  const isAdminOrComercial = useIsAdminOrComercial();
+  const canManageCards = useCanManageCards();
 
   const [andamentoText, setAndamentoText] = useState("");
   const [isSavingAndamento, setIsSavingAndamento] = useState(false);
@@ -246,10 +246,10 @@ export function ProposalDetailModal({ proposta, isOpen, onClose }: ProposalDetai
           </div>
         </div>
 
-        {(isAdminOrComercial || canRevert) && (
+        {(canManageCards || canRevert) && (
           <div className="flex items-center justify-between gap-3 border-t border-border pt-4">
             <div>
-              {isAdminOrComercial && (
+              {canManageCards && (
                 <>
                   {deleteError && <p className="mb-2 text-sm text-temp-quente">{deleteError}</p>}
                   {confirmingDelete ? (

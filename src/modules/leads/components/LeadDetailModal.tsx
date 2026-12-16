@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
-import { useIsAdminOrComercial } from "@/lib/auth/context";
+import { useCanManageCards } from "@/lib/auth/context";
 import { deleteProposal, addProposalHistoryEntry } from "@/modules/pipeline/actions";
 import { HistoricoSection } from "@/modules/pipeline/components/HistoricoSection";
 import type { Proposta } from "@/modules/pipeline/types";
@@ -33,7 +33,7 @@ export interface LeadDetailModalProps {
 
 export function LeadDetailModal({ proposta, isOpen, onClose }: LeadDetailModalProps) {
   const { statuses, history, compromissos } = useLeadsData();
-  const isAdminOrComercial = useIsAdminOrComercial();
+  const canManageCards = useCanManageCards();
 
   const [isCreatingAcao, setIsCreatingAcao] = useState(false);
 
@@ -256,10 +256,10 @@ export function LeadDetailModal({ proposta, isOpen, onClose }: LeadDetailModalPr
           </div>
         </div>
 
-        {(isAdminOrComercial || isQualificacao) && (
+        {(canManageCards || isQualificacao) && (
           <div className="flex items-center justify-between gap-3 border-t border-border pt-4">
             <div className="flex flex-wrap items-center gap-3">
-              {isAdminOrComercial && (
+              {canManageCards && (
                 <>
                   {deleteError && <p className="mb-2 text-sm text-temp-quente">{deleteError}</p>}
                   {confirmingDelete ? (
@@ -296,7 +296,7 @@ export function LeadDetailModal({ proposta, isOpen, onClose }: LeadDetailModalPr
                 </>
               )}
 
-              {isAdminOrComercial && (canArchive || isArquivado) && (
+              {canManageCards && (canArchive || isArquivado) && (
                 <>
                   {archiveError && <p className="mb-2 text-sm text-temp-quente">{archiveError}</p>}
                   {confirmingArchive ? (

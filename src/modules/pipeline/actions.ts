@@ -118,7 +118,7 @@ export async function deleteProposal(proposalId: number) {
   } = await supabase.auth.getUser();
 
   // Guardado ANTES de excluir — depois do delete não tem mais como buscar
-  // pra descrever no log de auditoria. Só Admin/Comercial conseguem excluir
+  // pra descrever no log de auditoria. Só Admin/Gerência/Comercial conseguem excluir
   // (RLS de propostas_delete exige private.can_delete_proposta()).
   const { data: before } = await supabase
     .from("propostas")

@@ -355,6 +355,50 @@ export type Database = {
           },
         ]
       }
+      iniciativas: {
+        Row: {
+          categoria: string
+          created_at: string
+          created_by: string | null
+          data_iniciativa: string
+          id: number
+          impacto_esperado: string | null
+          iniciativa: string
+          status: string | null
+          updated_at: string
+        }
+        Insert: {
+          categoria: string
+          created_at?: string
+          created_by?: string | null
+          data_iniciativa?: string
+          id?: never
+          impacto_esperado?: string | null
+          iniciativa: string
+          status?: string | null
+          updated_at?: string
+        }
+        Update: {
+          categoria?: string
+          created_at?: string
+          created_by?: string | null
+          data_iniciativa?: string
+          id?: never
+          impacto_esperado?: string | null
+          iniciativa?: string
+          status?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "iniciativas_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       interacoes_empresa: {
         Row: {
           autor_id: string | null
