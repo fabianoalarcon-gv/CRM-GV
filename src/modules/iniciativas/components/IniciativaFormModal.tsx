@@ -111,7 +111,7 @@ function IniciativaForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Input
           label="Data Iniciativa"
@@ -145,7 +145,7 @@ function IniciativaForm({
         <Textarea
           label="Descrição da Iniciativa"
           required
-          rows={3}
+          rows={2}
           maxLength={INICIATIVA_LIMITES.iniciativa}
           value={values.iniciativa}
           onChange={(e) => update("iniciativa", e.target.value)}
@@ -166,7 +166,7 @@ function IniciativaForm({
       <div className="flex flex-col gap-1">
         <Textarea
           label="Impacto Esperado"
-          rows={3}
+          rows={2}
           maxLength={INICIATIVA_LIMITES.impactoEsperado}
           value={values.impactoEsperado}
           onChange={(e) => update("impactoEsperado", e.target.value)}
@@ -176,7 +176,9 @@ function IniciativaForm({
 
       {error && <p className="text-sm text-temp-quente">{error}</p>}
 
-      <div className="mt-2 flex justify-end gap-2">
+      {/* Rodapé fixo: Cancelar/Cadastrar sempre visíveis, mesmo quando o
+          conteúdo do modal precisa rolar em telas mais baixas. */}
+      <div className="sticky -bottom-6 -mx-6 -mb-6 mt-1 flex justify-end gap-2 border-t border-border bg-surface px-6 py-4">
         <Button type="button" variant="ghost" onClick={onDone}>
           Cancelar
         </Button>
