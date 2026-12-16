@@ -6,7 +6,7 @@ export async function getIniciativas(): Promise<Iniciativa[]> {
 
   const { data, error } = await supabase
     .from("iniciativas")
-    .select("id, data_iniciativa, categoria, iniciativa, status, impacto_esperado")
+    .select("id, data_iniciativa, categoria, titulo, iniciativa, status, impacto_esperado")
     .order("data_iniciativa", { ascending: false })
     .order("id", { ascending: false });
 
@@ -16,6 +16,7 @@ export async function getIniciativas(): Promise<Iniciativa[]> {
     id: i.id,
     dataIniciativa: i.data_iniciativa,
     categoria: i.categoria as CategoriaIniciativa,
+    titulo: i.titulo,
     iniciativa: i.iniciativa,
     status: i.status,
     impactoEsperado: i.impacto_esperado,

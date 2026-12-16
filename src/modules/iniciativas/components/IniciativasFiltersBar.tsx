@@ -22,7 +22,7 @@ export function IniciativasFiltersBar({ value, onChange }: IniciativasFiltersBar
         <Input
           label="Busca"
           type="search"
-          placeholder="Iniciativa, status ou impacto..."
+          placeholder="Título, descrição, status ou impacto..."
           value={value.busca}
           onChange={(e) => onChange({ ...value, busca: e.target.value })}
           icon={<Icon name="search" size={18} />}

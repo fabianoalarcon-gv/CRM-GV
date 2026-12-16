@@ -21,6 +21,7 @@ function toInput(iniciativa: Iniciativa | null): IniciativaInput {
       // Data de hoje (fuso local), editável.
       dataIniciativa: formatDateInput(new Date()),
       categoria: "",
+      titulo: "",
       iniciativa: "",
       status: "",
       impactoEsperado: "",
@@ -29,6 +30,7 @@ function toInput(iniciativa: Iniciativa | null): IniciativaInput {
   return {
     dataIniciativa: iniciativa.dataIniciativa,
     categoria: iniciativa.categoria,
+    titulo: iniciativa.titulo,
     iniciativa: iniciativa.iniciativa,
     status: iniciativa.status ?? "",
     impactoEsperado: iniciativa.impactoEsperado ?? "",
@@ -85,6 +87,10 @@ function IniciativaForm({
       setError("Selecione a categoria.");
       return;
     }
+    if (!values.titulo.trim()) {
+      setError("Informe o título da iniciativa.");
+      return;
+    }
     if (!values.iniciativa.trim()) {
       setError("Descreva a iniciativa.");
       return;
@@ -125,8 +131,19 @@ function IniciativaForm({
       </div>
 
       <div className="flex flex-col gap-1">
+        <Input
+          label="Título da Iniciativa"
+          required
+          maxLength={INICIATIVA_LIMITES.titulo}
+          value={values.titulo}
+          onChange={(e) => update("titulo", e.target.value)}
+        />
+        <CharCount value={values.titulo} max={INICIATIVA_LIMITES.titulo} />
+      </div>
+
+      <div className="flex flex-col gap-1">
         <Textarea
-          label="Iniciativa"
+          label="Descrição da Iniciativa"
           required
           rows={3}
           maxLength={INICIATIVA_LIMITES.iniciativa}

@@ -365,6 +365,7 @@ export type Database = {
           impacto_esperado: string | null
           iniciativa: string
           status: string | null
+          titulo: string
           updated_at: string
         }
         Insert: {
@@ -376,6 +377,7 @@ export type Database = {
           impacto_esperado?: string | null
           iniciativa: string
           status?: string | null
+          titulo: string
           updated_at?: string
         }
         Update: {
@@ -387,6 +389,7 @@ export type Database = {
           impacto_esperado?: string | null
           iniciativa?: string
           status?: string | null
+          titulo?: string
           updated_at?: string
         }
         Relationships: [

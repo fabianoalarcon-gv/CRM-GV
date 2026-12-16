@@ -60,7 +60,8 @@ export function IniciativasTable({ iniciativas, onEdit }: IniciativasTableProps)
           <TableRow>
             <TableHead className="w-28">Data</TableHead>
             <TableHead className="w-40">Categoria</TableHead>
-            <TableHead>Iniciativa</TableHead>
+            <TableHead className="w-56">Título</TableHead>
+            <TableHead>Descrição</TableHead>
             <TableHead className="w-48">Status</TableHead>
             <TableHead>Impacto Esperado</TableHead>
             <TableHead className="w-24 text-right">Ações</TableHead>
@@ -69,7 +70,7 @@ export function IniciativasTable({ iniciativas, onEdit }: IniciativasTableProps)
         <TableBody>
           {iniciativas.length === 0 && (
             <TableRow>
-              <TableCell colSpan={6} className="text-center text-brand-graphite-light">
+              <TableCell colSpan={7} className="text-center text-brand-graphite-light">
                 Nenhuma iniciativa encontrada.
               </TableCell>
             </TableRow>
@@ -84,6 +85,7 @@ export function IniciativasTable({ iniciativas, onEdit }: IniciativasTableProps)
                   {CATEGORIA_INICIATIVA_LABEL[i.categoria]}
                 </Badge>
               </TableCell>
+              <TableCell className="align-top font-medium text-foreground">{i.titulo}</TableCell>
               <TableCell className="align-top whitespace-pre-line">{i.iniciativa}</TableCell>
               <TableCell className="align-top text-brand-graphite-light">{i.status ?? "—"}</TableCell>
               <TableCell className="align-top whitespace-pre-line text-brand-graphite-light">
@@ -125,7 +127,7 @@ export function IniciativasTable({ iniciativas, onEdit }: IniciativasTableProps)
             <p className="text-sm text-foreground">
               Excluir a iniciativa de {formatData(deleting.dataIniciativa)}?
               <span className="mt-1 block text-brand-graphite-light">
-                &ldquo;{deleting.iniciativa.length > 120 ? `${deleting.iniciativa.slice(0, 120)}…` : deleting.iniciativa}&rdquo;
+                &ldquo;{deleting.titulo}&rdquo;
               </span>
             </p>
             {error && <p className="text-sm text-temp-quente">{error}</p>}

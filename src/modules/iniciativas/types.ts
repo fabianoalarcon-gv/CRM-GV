@@ -13,6 +13,7 @@ export const CATEGORIA_INICIATIVA_OPTIONS = (
 // Limites de caracteres — iguais aos CHECKs da tabela (migration
 // 20261216100000_iniciativas.sql).
 export const INICIATIVA_LIMITES = {
+  titulo: 60,
   iniciativa: 250,
   status: 100,
   impactoEsperado: 250,
@@ -22,6 +23,8 @@ export interface Iniciativa {
   id: number;
   dataIniciativa: string;
   categoria: CategoriaIniciativa;
+  titulo: string;
+  /** Descrição da iniciativa. */
   iniciativa: string;
   status: string | null;
   impactoEsperado: string | null;
@@ -30,6 +33,7 @@ export interface Iniciativa {
 export interface IniciativaInput {
   dataIniciativa: string;
   categoria: CategoriaIniciativa | "";
+  titulo: string;
   iniciativa: string;
   status: string;
   impactoEsperado: string;

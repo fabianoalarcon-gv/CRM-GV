@@ -12,12 +12,14 @@ type Result = { error: string | null };
 type IniciativaRow = {
   data_iniciativa: string;
   categoria: string;
+  titulo: string;
   iniciativa: string;
   status: string | null;
   impacto_esperado: string | null;
 };
 
 function toRow(input: IniciativaInput): { error: string } | { row: IniciativaRow } {
+  const titulo = input.titulo.trim();
   const iniciativa = input.iniciativa.trim();
   const status = input.status.trim();
   const impactoEsperado = input.impactoEsperado.trim();
@@ -26,9 +28,13 @@ function toRow(input: IniciativaInput): { error: string } | { row: IniciativaRow
   if (!input.categoria || !(input.categoria in CATEGORIA_INICIATIVA_LABEL)) {
     return { error: "Selecione a categoria." };
   }
+  if (!titulo) return { error: "Informe o título da iniciativa." };
+  if (titulo.length > INICIATIVA_LIMITES.titulo) {
+    return { error: `Título: máximo de ${INICIATIVA_LIMITES.titulo} caracteres.` };
+  }
   if (!iniciativa) return { error: "Descreva a iniciativa." };
   if (iniciativa.length > INICIATIVA_LIMITES.iniciativa) {
-    return { error: `Iniciativa: máximo de ${INICIATIVA_LIMITES.iniciativa} caracteres.` };
+    return { error: `Descrição: máximo de ${INICIATIVA_LIMITES.iniciativa} caracteres.` };
   }
   if (status.length > INICIATIVA_LIMITES.status) {
     return { error: `Status: máximo de ${INICIATIVA_LIMITES.status} caracteres.` };
@@ -43,6 +49,7 @@ function toRow(input: IniciativaInput): { error: string } | { row: IniciativaRow
     row: {
       data_iniciativa: input.dataIniciativa,
       categoria: input.categoria,
+      titulo,
       iniciativa,
       status: status || null,
       impacto_esperado: impactoEsperado || null,

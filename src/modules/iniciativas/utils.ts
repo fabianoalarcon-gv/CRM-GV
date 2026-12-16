@@ -39,7 +39,7 @@ export function applyIniciativaFilters(
     if (filters.categoria && i.categoria !== filters.categoria) return false;
     if (
       query &&
-      ![i.iniciativa, i.status, i.impactoEsperado].some(
+      ![i.titulo, i.iniciativa, i.status, i.impactoEsperado].some(
         (campo) => campo != null && normalize(campo).includes(query),
       )
     ) {
